@@ -11,5 +11,4 @@ router = APIRouter(prefix="/plans", tags=["plans"])
 @router.get("", response_model=list[PlanResponse])
 async def get_plan_list(db: AsyncSession = Depends(get_db)):
     query  = await db.execute(select(Plan))
-    result = list(query.scalars().all())
-    return result
+    return list(query.scalars().all())

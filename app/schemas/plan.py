@@ -3,8 +3,8 @@ from pydantic import BaseModel, ConfigDict
 
 class PlanBase(BaseModel):
     name: str
-    amount: int | None
-    day: int
+    visits_count: int | None
+    duration_days: int
     price: int
 
 class PlanCreate(PlanBase):
