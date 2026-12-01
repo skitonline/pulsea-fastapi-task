@@ -1,7 +1,32 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI()
+from app.database import Base, async_session_maker, engine
+from app.routers import clients, plans
+from app.utils.after_stopping_state import clear_all_tables
+from app.utils.initial_state import seed_data
 
-@app.get("/")
-def read_root():
-    return {"Hello": "World"}
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+    async with async_session_maker() as session:
+        await clear_all_tables(session)
+        await seed_data(session)
+
+    yield
+
+    await engine.dispose()
+
+app = FastAPI(lifespan=lifespan)
+app.include_router(clients.router)
+app.include_router(plans.router)
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
