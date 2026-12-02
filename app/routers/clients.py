@@ -9,7 +9,15 @@ from app.models.client import Client
 from app.models.plan import Plan
 from app.models.visit import Visit
 from app.schemas.client import ClientAddPlan, ClientCreate, ClientResponse
-from app.utils.clients_api_helpers import *
+from app.utils.clients_api_helpers import (
+    ERR_NO_ACTIVE_PLAN,
+    ERR_PHONE_TAKEN,
+    ERR_PLAN_ALREADY_EXISTS,
+    ERR_PLAN_NOT_FOUND,
+    get_client_or_404,
+    is_plan_active,
+    reset_plan,
+)
 
 router = APIRouter(prefix="/clients", tags=["Клиенты"])
 
