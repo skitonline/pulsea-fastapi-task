@@ -21,4 +21,3 @@ class Plan(Base):
 
     clients: Mapped[list["Client"]] = relationship(back_populates="plan")
     visits: Mapped[list["Visit"]] = relationship(back_populates="plan")
- 

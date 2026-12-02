@@ -17,7 +17,7 @@ class Visit(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"))
     plan_id: Mapped[int] = mapped_column(ForeignKey("plans.id", ondelete="CASCADE"))
-    date_visit: Mapped[date]
+    date_visit: Mapped[date] = mapped_column(index=True)
 
     client: Mapped["Client"] = relationship(back_populates="visits")
     plan: Mapped["Plan"] = relationship(back_populates="visits")

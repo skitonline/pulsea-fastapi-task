@@ -1,7 +1,7 @@
-from typing import Annotated
 from datetime import date
+from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, field_validator
 
 from app.schemas.plan import PlanResponse
 from app.utils.phone import normalize_phone
@@ -23,8 +23,16 @@ class ClientResponse(ClientBase):
     plan: PlanResponse | None = None
     date_start: date | None = None
     date_end: date | None = None
+    visits_left: int | str | None = 0
 
     model_config = ConfigDict(from_attributes=True)
+
+    @field_validator("visits_left", mode="before")
+    @classmethod
+    def visits_left_unlimited(cls, value: int | None) -> int | str:
+        if value is None:
+            return "безлимит"
+        return value
 
 
 class ClientAddPlan(BaseModel):

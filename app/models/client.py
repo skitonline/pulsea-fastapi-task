@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 class Client(Base):
     __tablename__ = "clients"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
     name: Mapped[str] = mapped_column(String(100))
     phone: Mapped[str] = mapped_column(unique=True)
 
@@ -23,7 +23,7 @@ class Client(Base):
     )
     date_start: Mapped[date | None] = mapped_column(default=None)
     date_end: Mapped[date | None] = mapped_column(default=None)
-    visits_left: Mapped[int] = mapped_column(default=0)
+    visits_left: Mapped[int | None] = mapped_column(default=0)
 
     plan: Mapped["Plan | None"] = relationship(back_populates="clients")
     visits: Mapped[list["Visit"]] = relationship(back_populates="client")
