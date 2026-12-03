@@ -153,11 +153,13 @@ curl http://127.0.0.1:8000/clients/1/visits
 ## Структура проекта
 
 ```
-.
 ├── app/
-│   ├── main.py                     # точка входа FastAPI, подключение роутеров, startup
-│   ├── config.py                   # настройки (URL БД, константы)
-│   ├── database.py                 # async engine, SessionLocal, get_db
+│   ├── main.py                     # точка входа FastAPI, подключение роутеров
+│   ├── config.py                   # настройки (URL БД)
+│   ├── database/                   
+│   │   ├── database.py             # получение соединения с БД
+│   │   ├── initial_state.py        # сиды тарифов при старте
+│   │   └── reset_db.py             # очистка БД
 │   ├── models/                     # SQLAlchemy-модели
 │   │   ├── client.py
 │   │   ├── plan.py
@@ -170,10 +172,7 @@ curl http://127.0.0.1:8000/clients/1/visits
 │   │   ├── plan.py
 │   │   └── visit.py
 │   └── utils/
-│       ├── initial_state.py        # сиды тарифов при старте
-│       ├── clients_api_helpers.py  # бизнес-логика абонемента
-│       ├── phone.py                # валидаторы телефона
-│       └── after_stopping_state.py # завершение/очистка состояния
+│       ├── clients_api_helpers.py  # доп функции для API /clients
 ├── tests/
 │   ├── conftest.py
 │   ├── test_clients.py

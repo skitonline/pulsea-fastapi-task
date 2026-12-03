@@ -1,3 +1,4 @@
+import re
 from datetime import date
 
 from fastapi import HTTPException, status
@@ -12,6 +13,14 @@ ERR_PLAN_NOT_FOUND = "Тариф не найден"
 ERR_NO_ACTIVE_PLAN = "Нет активного абонимента"
 ERR_PLAN_ALREADY_EXISTS = "Клиент уже имеет абонимент"
 ERR_PHONE_TAKEN = "Номер телефона занят"
+
+_PHONE_RE = re.compile(r"^(?:\+7|7|8)(\d{10})$")
+
+def normalize_phone(value: str) -> str:
+    match = _PHONE_RE.fullmatch(value)
+    if not match:
+        raise ValueError("Некорректный номер телефона.")
+    return "+7" + match.group(1)
 
 
 async def get_client_or_404(
@@ -40,3 +49,6 @@ def is_plan_active(client: Client, today: date) -> bool:
     if today > client.date_end:
         return False
     return client.visits_left is None or client.visits_left > 0
+
+
+

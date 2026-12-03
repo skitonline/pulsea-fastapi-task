@@ -9,11 +9,11 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from app.database import Base, get_db
+from app.database.database import Base, get_db
+from app.database.initial_state import seed_data
+from app.database.reset_db import clear_all_tables
 from app.main import app
 from app.models.plan import Plan
-from app.utils.after_stopping_state import clear_all_tables
-from app.utils.initial_state import seed_data
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 

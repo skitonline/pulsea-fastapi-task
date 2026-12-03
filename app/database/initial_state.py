@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.plan import Plan
@@ -9,5 +10,8 @@ PLANS = [
 ]
 
 async def seed_data(session: AsyncSession):
-    session.add_all([Plan(**data) for data in PLANS])
-    await session.commit()
+    existing_names = set((await session.scalars(select(Plan.name))).all())
+    new_plans = [Plan(**data) for data in PLANS if data["name"] not in existing_names]
+    if new_plans:
+        session.add_all(new_plans)
+        await session.commit()

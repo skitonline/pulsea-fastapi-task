@@ -3,10 +3,10 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import Base, async_session_maker, engine, get_db
+from app.database.database import Base, async_session_maker, engine, get_db
+from app.database.initial_state import seed_data
+from app.database.reset_db import clear_all_tables
 from app.routers import clients, plans
-from app.utils.after_stopping_state import clear_all_tables
-from app.utils.initial_state import seed_data
 
 
 @asynccontextmanager
@@ -27,7 +27,6 @@ app.include_router(plans.router)
 @app.post("/admin/clear-db", tags=["Работа с БД"], summary="Очистить БД")
 async def clear_db(session: AsyncSession = Depends(get_db)):
     await clear_all_tables(session)
-    await seed_data(session)
     return {"status": "DB cleared"}
 
 

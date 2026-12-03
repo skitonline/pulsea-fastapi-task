@@ -4,7 +4,7 @@ from typing import Annotated
 from pydantic import AfterValidator, BaseModel, ConfigDict, field_validator
 
 from app.schemas.plan import PlanResponse
-from app.utils.phone import normalize_phone
+from app.utils.clients_api_helpers import normalize_phone
 
 PhoneStr = Annotated[str, AfterValidator(normalize_phone)]
 

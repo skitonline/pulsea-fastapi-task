@@ -1,6 +1,6 @@
 from fastapi import status
 
-from app.utils.initial_state import PLANS
+from app.database.initial_state import PLANS
 
 
 def test_get_plans(client, seeded_plans):
