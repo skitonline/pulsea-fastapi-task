@@ -1,9 +1,10 @@
 from datetime import date, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.database import get_db
 from app.models.client import Client
@@ -24,12 +25,13 @@ from app.utils.clients_api_helpers import (
 router = APIRouter(prefix="/clients", tags=["Клиенты"])
 
 
-@router.post(
-    "",
-    status_code=status.HTTP_201_CREATED,
-    response_model=ClientResponse,
-    summary="Добавить клиента",
-)
+@router.get("/all", response_model=list[ClientResponse], summary="Получить всех клиентов")
+async def get_all_clients(db: AsyncSession = Depends(get_db)):
+    result = await db.scalars(select(Client).options(selectinload(Client.plan)))
+    return result.all()
+
+
+@router.post("", status_code=status.HTTP_201_CREATED, response_model=ClientResponse, summary="Добавить клиента")
 async def create_client(payload: ClientCreate, db: AsyncSession = Depends(get_db)):
     existing = await db.scalar(select(Client).where(Client.phone == payload.phone))
     if existing is not None:
@@ -43,7 +45,7 @@ async def create_client(payload: ClientCreate, db: AsyncSession = Depends(get_db
 
 
 @router.get("/{id}", response_model=ClientResponse, summary="Получить клиента по ID")
-async def get_client(id: int, db: AsyncSession = Depends(get_db)):
+async def get_client(id = Annotated[int, Path(gt=0)], db: AsyncSession = Depends(get_db)):
     return await get_client_or_404(db, id, with_plan=True)
 
 
