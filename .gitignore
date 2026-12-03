@@ -10,7 +10,6 @@ __pycache__/
 # Project-specific
 .env
 app.db
-uv.lock
 
 # Build and dist
 dist/
