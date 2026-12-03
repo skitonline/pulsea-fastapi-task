@@ -23,7 +23,7 @@ class ClientResponse(ClientBase):
     plan: PlanResponse | None = None
     date_start: date | None = None
     date_end: date | None = None
-    visits_left: int | str | None = 0
+    visits_left: int | str = 0
 
     model_config = ConfigDict(from_attributes=True)
 

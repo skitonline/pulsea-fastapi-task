@@ -1,0 +1,5 @@
+ERR_CLIENT_NOT_FOUND = "Клиент не найден"
+ERR_PLAN_NOT_FOUND = "Тариф не найден"
+ERR_NO_ACTIVE_PLAN = "Нет активного абонимента"
+ERR_PLAN_ALREADY_EXISTS = "Клиент уже имеет абонимент"
+ERR_PHONE_TAKEN = "Номер телефона занят"
