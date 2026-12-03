@@ -1,6 +1,7 @@
 from datetime import date, timedelta
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -8,8 +9,9 @@ from app.database import get_db
 from app.models.client import Client
 from app.models.plan import Plan
 from app.models.visit import Visit
-from app.schemas.client import ClientAddPlan, ClientCreate, ClientResponse
+from app.schemas.client import ClientAddPlan, ClientCreate, ClientResponse, PhoneStr
 from app.utils.clients_api_helpers import (
+    ERR_CLIENT_NOT_FOUND,
     ERR_NO_ACTIVE_PLAN,
     ERR_PHONE_TAKEN,
     ERR_PLAN_ALREADY_EXISTS,
@@ -20,12 +22,6 @@ from app.utils.clients_api_helpers import (
 )
 
 router = APIRouter(prefix="/clients", tags=["Клиенты"])
-
-
-@router.get("", response_model=list[ClientResponse], summary="Получить список клиентов")
-async def get_list_clients(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Client))
-    return list(result.scalars().all())
 
 
 @router.post(
@@ -46,7 +42,7 @@ async def create_client(payload: ClientCreate, db: AsyncSession = Depends(get_db
     return client
 
 
-@router.get("/{id}", response_model=ClientResponse, summary="Получить клиента")
+@router.get("/{id}", response_model=ClientResponse, summary="Получить клиента по ID")
 async def get_client(id: int, db: AsyncSession = Depends(get_db)):
     return await get_client_or_404(db, id, with_plan=True)
 
@@ -116,3 +112,14 @@ async def get_visits(id: int, db: AsyncSession = Depends(get_db)) -> dict:
         .order_by(Visit.date_visit.desc())
     )
     return {f"Даты посещений {client.name}": list(result.scalars().all())}
+
+
+@router.get("", response_model=ClientResponse, summary="Получить клиента по номеру телефона")
+async def get_client_by_phone(phone: Annotated[PhoneStr, Query()], db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Client).where(Client.phone == phone))
+    client = result.scalar_one_or_none()
+    if client is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, ERR_CLIENT_NOT_FOUND)
+    return client
+
+
