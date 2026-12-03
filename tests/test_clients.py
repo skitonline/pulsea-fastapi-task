@@ -22,6 +22,22 @@ def test_create_client_duplicate_phone(client, created_client):
     assert resp.status_code == status.HTTP_409_CONFLICT
 
 
+def test_get_client_by_id(client, created_client):
+    resp = client.get(f"/clients/{created_client['id']}")
+    assert resp.status_code == status.HTTP_200_OK
+    data = resp.json()
+    assert data["name"] == "Alex"
+    assert data["phone"] == "+79991231212"
+
+
+def test_get_client_by_phone(client, created_client):
+    resp = client.get("/clients", params={"phone": created_client["phone"]})
+    assert resp.status_code == status.HTTP_200_OK
+    data = resp.json()
+    assert data["name"] == "Alex"
+    assert data["phone"] == "+79991231212"
+
+
 def test_add_plan_to_client(client, created_client, seeded_plans):
     plan = seeded_plans["8 занятий"]
     resp = client.post(
@@ -53,8 +69,7 @@ def test_add_unknown_plan(client, created_client):
 
 def test_create_visit_and_decrement(client, created_client, seeded_plans):
     plan = seeded_plans["8 занятий"]
-    client.post(f"/clients/{created_client['id']}/memberships",
-                json={"plan_id": plan.id})
+    client.post(f"/clients/{created_client['id']}/memberships", json={"plan_id": plan.id})
 
     resp = client.post(f"/clients/{created_client['id']}/visits")
     assert resp.status_code == status.HTTP_201_CREATED
