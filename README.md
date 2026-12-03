@@ -1,3 +1,5 @@
+[![CI](https://github.com/skitonline/pulsea-fastapi-task/actions/workflows/CI.yml/badge.svg)](https://github.com/skitonline/pulsea-fastapi-task/actions/workflows/CI.yml)
+
 # Pulsea — API абонементов фитнес-клуба
 
 Небольшой backend для фитнес-клуба: администратор на ресепшене регистрирует клиента, продаёт ему абонемент и отмечает посещения. Если занятия на абонементе закончились или истёк срок — отметить посещение нельзя.
