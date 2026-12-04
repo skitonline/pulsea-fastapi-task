@@ -111,5 +111,6 @@ def test_get_visits(client, created_client, seeded_plans):
 
     resp = client.get(f"/clients/{created_client['id']}/visits")
     assert resp.status_code == status.HTTP_200_OK
-    key = f"Даты посещений {created_client['name']}"
-    assert resp.json()[key] == [date.today().isoformat()]
+    data = resp.json()
+    assert data['Клиент'] == 'Alex'
+    assert data['Даты посещений'] == [date.today().isoformat()]

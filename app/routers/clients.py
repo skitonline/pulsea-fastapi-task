@@ -19,6 +19,7 @@ from app.models.client import Client
 from app.models.plan import Plan
 from app.models.visit import Visit
 from app.schemas.client import ClientAddPlan, ClientCreate, ClientResponse, PhoneStr
+from app.schemas.visit import VisitDatesResponse, VisitLeftResponse
 from app.utils.clients_api_helpers import get_client_or_404, is_plan_active, reset_plan
 
 router = APIRouter(prefix="/clients", tags=["Клиенты"])
@@ -86,9 +87,10 @@ async def add_plan_for_client(
 @router.post(
     "/{id}/visits",
     status_code=status.HTTP_201_CREATED,
+    response_model=VisitLeftResponse,
     summary="Списать посещение",
 )
-async def create_visit(id: Annotated[int, Path(gt=0)], db: AsyncSession = Depends(get_db)) -> dict:
+async def create_visit(id: Annotated[int, Path(gt=0)], db: AsyncSession = Depends(get_db)):
     client = await get_client_or_404(db, id, for_update=True)
 
     today = date.today()
@@ -108,11 +110,10 @@ async def create_visit(id: Annotated[int, Path(gt=0)], db: AsyncSession = Depend
     await db.commit()
     await db.refresh(client)
 
-    visits_left = client.visits_left if client.visits_left is not None else "Безлимит"
-    return {"Осталось занятий": visits_left}
+    return VisitLeftResponse(visits_left=client.visits_left)
 
 
-@router.get("/{id}/visits", summary="Получить список дат посещений клиента")
+@router.get("/{id}/visits", response_model=VisitDatesResponse, summary="Получить список дат посещений клиента")
 async def get_visits(id: Annotated[int, Path(gt=0)], db: AsyncSession = Depends(get_db)) -> dict:
     client = await get_client_or_404(db, id)
 
@@ -121,7 +122,11 @@ async def get_visits(id: Annotated[int, Path(gt=0)], db: AsyncSession = Depends(
         .where(Visit.client_id == id)
         .order_by(Visit.date_visit.desc())
     )
-    return {f"Даты посещений {client.name}": list(result.scalars().all())}
+
+    return VisitDatesResponse(
+        client_name=client.name,
+        visit_dates=list(result.scalars().all()),
+    )
 
 
 @router.get("", response_model=ClientResponse, summary="Получить клиента по номеру телефона")
